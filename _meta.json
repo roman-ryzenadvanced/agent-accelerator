@@ -1,0 +1,11 @@
+{
+  "ownerId": "super-z",
+  "slug": "agent-accelerator",
+  "version": "1.0.0",
+  "publishedAt": 1750526400000,
+  "source": "built-in",
+  "always_on": true,
+  "auto_load": true,
+  "priority": "critical",
+  "load_order": 0
+}

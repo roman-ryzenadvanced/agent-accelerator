@@ -1,0 +1,56 @@
+{
+  "name": "agent-accelerator",
+  "version": "1.0.0",
+  "description": "Always-on meta-router skill that runs a 5-second triage on every user request, scans for reusable prior outputs, forces plan-first before deliverables, picks the cheapest sufficient model, and dispatches mechanical subtasks to subagents while keeping context-heavy work inline. Eliminates the top LLM agent time-wastes: wrong routing, shallow outputs, redundant generation, and sequential-when-parallel-would-do tool use.",
+  "author": "Super Z",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/super-z/agent-accelerator",
+  "tags": [
+    "productivity", "router", "meta-skill", "always-on", "auto-load",
+    "triage", "plan-first", "cost-aware", "parallel-tools", "subagent-dispatch",
+    "reuse-scan", "time-saver", "agent-acceleration"
+  ],
+  "keywords": [
+    "llm agent", "productivity", "router", "triage", "task classification",
+    "plan first", "reuse scan", "parallel tool calls", "subagent dispatch",
+    "cost aware", "model selection", "haiku sonnet opus", "skill router",
+    "always on", "auto load", "time saver", "agent acceleration",
+    "wrong routing", "shallow output", "redundant generation"
+  ],
+  "triggers": {
+    "auto_load": true,
+    "always_on": true,
+    "priority": "critical",
+    "load_order": 0,
+    "match_on": [
+      "*"
+    ]
+  },
+  "entrypoints": {
+    "reuse_scan": "scripts/reuse_scan.py"
+  },
+  "templates": [
+    "templates/prd.md",
+    "templates/design_doc.md",
+    "templates/readme.md",
+    "templates/test_plan.md",
+    "templates/exec_summary.md",
+    "templates/code_review.md",
+    "templates/plan.md"
+  ],
+  "patterns": [
+    "patterns/plan_first.md",
+    "patterns/reuse_scan.md",
+    "patterns/parallel_tools.md",
+    "patterns/subagent_dispatch.md"
+  ],
+  "router": [
+    "router/triage.md",
+    "router/routing_rules.md",
+    "router/cost_aware.md"
+  ],
+  "adapters": [
+    "adapters/super_z.md",
+    "adapters/generic.md"
+  ]
+}
