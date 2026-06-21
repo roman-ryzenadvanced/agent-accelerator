@@ -1,6 +1,6 @@
 {
   "name": "agent-accelerator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Always-on meta-router skill that runs a 5-second triage on every user request, scans for reusable prior outputs, forces plan-first before deliverables, picks the cheapest sufficient model, and dispatches mechanical subtasks to subagents while keeping context-heavy work inline. Eliminates the top LLM agent time-wastes: wrong routing, shallow outputs, redundant generation, and sequential-when-parallel-would-do tool use.",
   "author": "Super Z",
   "license": "Apache-2.0",
@@ -27,7 +27,10 @@
     ]
   },
   "entrypoints": {
-    "reuse_scan": "scripts/reuse_scan.py"
+    "reuse_scan": "scripts/reuse_scan.py",
+    "triage_guard": "scripts/triage_guard.py",
+    "skill_meta": "scripts/skill_meta.py",
+    "audit_rules": "scripts/audit_rules.py"
   },
   "templates": [
     "templates/prd.md",

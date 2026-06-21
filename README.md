@@ -4,9 +4,9 @@
 > wrong routing, shallow outputs, redundant generation, sequential-when-parallel
 > tool calls, and over-provisioned models.**
 
-[![Tests](https://img.shields.io/badge/tests-59%20passing-brightgreen)](#testing)
+[![Tests](https://img.shields.io/badge/tests-250%20passing-brightgreen)](#testing)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](#license)
-[![Version](https://img.shields.io/badge/version-1.0.0-blue)](#changelog)
+[![Version](https://img.shields.io/badge/version-1.1.0-blue)](#changelog)
 [![Status](https://img.shields.io/badge/status-always--on-critical)](#activation)
 
 Agent Accelerator is a meta-skill that loads **first** on every LLM agent turn
@@ -44,6 +44,22 @@ per non-trivial task.
 
 ## Features
 
+### v1.1.0 new features (in addition to v1.0.0)
+
+- ✅ **Hoisted OUTPUT CONTRACT** — 10 LAWs at the top of SKILL.md, in the guaranteed-loaded band
+- ✅ **REFUSE-gate** — `scripts/triage_guard.py` refuses doomed request classes (implement-without-spec, review-entire-repo, tests-for-everything, fix-all-the-bugs) with structured REFUSE message
+- ✅ **RE-READ CHECK** — Rule 11 + LAW 8: before Complete, enumerate every explicit ask with `✓ addressed | ✗ missed`
+- ✅ **Closed-enumeration enforcement** — tests catch phantom labels like `T2.5` or `GREENISH`
+- ✅ **Cross-file consistency check** — `scripts/skill_meta.py` verifies `version`, `always_on`, `auto_load`, `priority` agree across SKILL.md, skill.json, _meta.json
+- ✅ **BPE rule audit** — `scripts/audit_rules.py` classifies every rule as CUT/RESOLVE/MERGE/EVALUATE/SHARPEN/MOVE/KEEP
+- ✅ **Structured decision archive** — `docs/solutions/` with YAML-frontmatter entries, queryable by tags
+- ✅ **10 cross-cutting invariants** — `REALIGNMENT/01-invariants.md` lists what NEVER gets violated
+- ✅ **Shared vocabulary** — `CONCEPTS.md` disambiguates 14 project-specific terms
+- ✅ **AI-crawler index** — `llms.txt` at repo root for LLM discovery
+- ✅ **250 pytest tests** — up from 59 in v1.0.0 (4.2× growth), all pass in 1.27s
+
+### v1.0.0 features (still present)
+
 - ✅ **Always-on router** — auto-loads on every request, runs triage before any other skill
 - ✅ **5-type task triage** — T0/T1/T2/T3/T4 with full decision tree and edge-case handling
 - ✅ **Reuse scanner** — Python script (`scripts/reuse_scan.py`) with CLI + library API, scores candidates 0-1
@@ -53,7 +69,6 @@ per non-trivial task.
 - ✅ **Subagent dispatch matrix** — GREEN (delegate) / RED (don't) / YELLOW (careful) classification
 - ✅ **7 production-ready templates** — PRD, design doc, README, test plan, exec summary, code review, plan
 - ✅ **Dual-runtime adapters** — Super Z + Claude Code + Cursor + Aider + Continue
-- ✅ **59 pytest tests** — full coverage of scoring logic, file structure, frontmatter validity
 
 ---
 
@@ -155,46 +170,61 @@ SCORE TYPE       SIZE      MODIFIED             PATH
 
 ```
 agent-accelerator/
-├── SKILL.md                       # Main skill file with always-on frontmatter
+├── SKILL.md                       # Main skill, hoisted OUTPUT CONTRACT + 10 LAWs
 ├── skill.json                     # Machine-readable skill manifest
 ├── _meta.json                     # Activation metadata (always_on=true)
+├── CONCEPTS.md                    # Shared vocabulary (14 terms)
+├── llms.txt                       # AI-crawler-friendly index
 ├── README.md                      # This file
 ├── CHANGELOG.md                   # Release history
-├── RELEASE_NOTES.md               # Detailed release notes for v1.0.0
+├── RELEASE_NOTES.md               # Detailed release notes
 ├── CONTRIBUTING.md                # How to contribute
 ├── LICENSE                        # Apache 2.0
+├── REALIGNMENT/                   # Strategic docs (NEW v1.1.0)
+│   ├── 00-overview.md             # Executive summary
+│   ├── 01-invariants.md           # 10 cross-cutting invariants
+│   └── 02-decisions-needed.md     # 8 open decisions with sign-off template
+├── docs/solutions/                # Structured decision archive (NEW v1.1.0)
+│   ├── README.md                  # How to use the archive
+│   ├── _TEMPLATE.md               # YAML-frontmatter template
+│   ├── architecture/              # Design decisions (5 entries)
+│   ├── logic-errors/              # Bug fixes with root cause
+│   ├── workflow-issues/           # Process problems
+│   └── integration-issues/        # Cross-runtime problems
 ├── router/                        # Triage + routing logic
-│   ├── triage.md                  # 5-type decision tree
-│   ├── routing_rules.md           # 10 hard gates
+│   ├── triage.md                  # 5-type decision tree (closed enumeration)
+│   ├── routing_rules.md           # 12 hard gates (was 10 in v1.0.0)
 │   └── cost_aware.md              # haiku/sonnet/opus selection guide
 ├── patterns/                      # Reusable execution patterns
 │   ├── plan_first.md              # Plan-first gate protocol
 │   ├── reuse_scan.md              # Asset reuse protocol
 │   ├── parallel_tools.md          # 7 parallel tool-call patterns
 │   └── subagent_dispatch.md       # GREEN/RED/YELLOW dispatch matrix
-├── templates/                     # Copy-paste ready skeletons
-│   ├── prd.md                     # Product Requirements Document
-│   ├── design_doc.md              # Technical design document
-│   ├── readme.md                  # Project README
-│   ├── test_plan.md               # Test plan with pyramid + matrices
-│   ├── exec_summary.md            # 1-page exec summary (≤500 words)
-│   ├── code_review.md             # 10-category code review checklist
-│   └── plan.md                    # Generic plan/TODO template
+├── templates/                     # Copy-paste ready skeletons (7)
+│   ├── prd.md, design_doc.md, readme.md, test_plan.md,
+│   ├── exec_summary.md, code_review.md, plan.md
 ├── adapters/                      # Runtime-specific mappings
 │   ├── super_z.md                 # Super Z CLI adapter
 │   └── generic.md                 # Claude Code / Cursor / Aider / Continue
 ├── scripts/                       # Executable helpers
-│   └── reuse_scan.py              # Asset reuse scanner (CLI + library)
-└── tests/                         # Pytest test suite
+│   ├── reuse_scan.py              # Asset reuse scanner (CLI + library)
+│   ├── triage_guard.py            # REFUSE-gate for doomed classes (NEW)
+│   ├── skill_meta.py              # Cross-file consistency checker (NEW)
+│   └── audit_rules.py             # BPE Five-Questions rule audit (NEW)
+└── tests/                         # Pytest test suite (250 tests)
     ├── conftest.py                # Test fixtures and path setup
-    └── test_agent_accelerator.py  # 59 tests across 8 test classes
+    ├── test_agent_accelerator.py  # 60 tests (was 59) — reuse_scan + invariants
+    ├── test_triage_guard.py       # 47 tests — REFUSE-gate (NEW)
+    ├── test_activation_consistency.py  # 20 tests — cross-file consistency (NEW)
+    ├── test_routing_convention.py # 105 tests — closed enum + structural anchors (NEW)
+    └── test_audit_rules.py        # 18 tests — BPE audit (NEW)
 ```
 
 ---
 
 ## Testing
 
-The skill ships with 59 pytest tests covering:
+The skill ships with **250 pytest tests** (up from 59 in v1.0.0):
 
 - **Reuse scan logic** (9 tests): scoring, sorting, filtering, edge cases
 - **Reuse scan CLI** (4 tests): JSON output, human output, exit codes, limit flag
@@ -214,7 +244,7 @@ python3 -m pytest tests/ -v
 
 Expected output:
 ```
-============================== 59 passed in 0.49s ==============================
+============================== 250 passed in 1.27s ==============================
 ```
 
 ### Run a specific test class

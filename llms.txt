@@ -1,0 +1,78 @@
+# agent-accelerator
+
+> Always-on meta-router skill for LLM agents. Eliminates wrong routing, shallow outputs, redundant generation, sequential-when-parallel tool calls, and over-provisioned models.
+
+## Install
+
+```bash
+git clone https://github.com/roman-ryzenadvanced/agent-accelerator.git
+cp -r agent-accelerator /home/z/my-project/skills/  # Super Z
+# or: cp -r agent-accelerator ~/.agent-skills/      # Generic CLI
+```
+
+## Verify
+
+```bash
+cd agent-accelerator
+python3 -m pytest tests/ -v   # 80+ tests, <1s
+```
+
+## Entry points
+
+- **SKILL.md** — main skill file, always-on frontmatter, hoisted OUTPUT CONTRACT with 10 LAWs
+- **skill.json** — machine-readable manifest
+- **_meta.json** — activation metadata
+- **scripts/reuse_scan.py** — asset reuse scanner (CLI + library)
+- **scripts/triage_guard.py** — REFUSE-gate for doomed request classes
+- **scripts/skill_meta.py** — cross-file consistency checker
+- **scripts/audit_rules.py** — BPE Five-Questions rule audit
+
+## Router files (router/)
+
+- **triage.md** — 5-type decision tree (T0/T1/T2/T3/T4)
+- **routing_rules.md** — 12 hard gates
+- **cost_aware.md** — haiku/sonnet/opus decision matrix
+
+## Pattern files (patterns/)
+
+- **plan_first.md** — 3-stage plan-first gate
+- **reuse_scan.md** — 5-signal scoring heuristic
+- **parallel_tools.md** — 7 parallel tool-call patterns
+- **subagent_dispatch.md** — GREEN/RED/YELLOW dispatch matrix
+
+## Template files (templates/)
+
+- prd.md, design_doc.md, readme.md, test_plan.md, exec_summary.md, code_review.md, plan.md
+
+## Adapter files (adapters/)
+
+- **super_z.md** — Super Z CLI mappings
+- **generic.md** — Claude Code / Cursor / Aider / Continue mappings
+
+## Strategic docs
+
+- **CONCEPTS.md** — shared vocabulary
+- **REALIGNMENT/00-overview.md** — executive summary
+- **REALIGNMENT/01-invariants.md** — 10 never-violate invariants
+- **REALIGNMENT/02-decisions-needed.md** — open decisions
+- **docs/solutions/** — structured decision archive with YAML frontmatter
+
+## Use when
+
+- Forecasting, writing docs, building web apps, processing data, generating charts
+- "just do it" / "skip questions" / "不要问问题" — bypass gates explicitly
+- Any multi-step task where wrong routing would waste time
+
+## Not for
+
+- Single-sentence conversational answers (T0)
+- Trivial fixes (typo, single number)
+- Tasks where you want full manual control
+
+## Docs
+
+- README.md — full project README
+- CHANGELOG.md — release history
+- RELEASE_NOTES.md — detailed release notes
+- CONTRIBUTING.md — how to contribute
+- LICENSE — Apache 2.0

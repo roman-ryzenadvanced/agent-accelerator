@@ -148,6 +148,63 @@ project in an indeterminate state from the user's perspective.
 
 (Exception: pure data-processing or file-generation tasks do NOT call `Complete`.)
 
+## Rule 11: Refuse to call Complete without a RE-READ CHECK (NEW v1.1.0)
+
+Before calling `Complete` (or before declaring any non-trivial task done), the
+agent MUST re-read the user's last message verbatim and enumerate every explicit
+ask against what actually shipped.
+
+Output a `🔄 RE-READ:` block with one line per ask:
+
+```
+🔄 RE-READ:
+ 🔄 [ask 1 — quote distinctive phrasing]: [✓ addressed | ✗ missed | SKIP reason]
+ 🔄 [ask 2 — quote distinctive phrasing]: [✓ addressed | ✗ missed | SKIP reason]
+```
+
+**Blocking rule: ANY `✗` blocks Complete.** Fix the miss, or surface it to the
+user explicitly with a "I did X but not Y because Z — should I do Y now?" prompt.
+
+Why quote distinctive phrasing? Generic "did you do everything?" checks pass
+even when asks were missed. Quoting the user's literal phrasing forces real
+verification. Example: if the user said "write a PRD with a competitive matrix
+and save it as PDF", the RE-READ must include `[competitive matrix]` and
+`[save as PDF]` as separate asks.
+
+Source: Personal_AI_Infrastructure v5.0.0 RE-READ CHECK gate, which targets the
+82% "missed ask" complaint cluster documented in
+`docs/solutions/architecture/re-read-check-before-complete-2026-06-21.md`.
+
+Tier gate: MANDATORY for any task with ≥3 explicit asks in the original request.
+For trivial tasks (typo, single number change), a one-line `🔄 RE-READ: [single ask]: ✓ addressed` is sufficient.
+
+## Rule 12: Refuse to proceed on doomed request classes (NEW v1.1.0)
+
+If the user request matches a known doomed pattern, the agent MUST emit a
+structured REFUSE message instead of starting work:
+
+```
+[agent-accelerator] REFUSE: request matches Class N (<name>).
+Ask the user for: <specific missing input>.
+Set AGENT_ACCELERATOR_SKIP_GUARD=1 to bypass.
+```
+
+Run `python3 scripts/triage_guard.py "<request text>"` to check. Known classes:
+
+| Class | Pattern | Missing input required |
+| --- | --- | --- |
+| 1 | "implement X" with no spec | acceptance criteria, target file |
+| 2 | "review this entire repo" with no scope | file list or focus area |
+| 3 | "write tests for everything" with no target module | target file path |
+| 4 | "fix all the bugs" with no bug list | bug list or repro steps |
+
+If the user explicitly bypasses with `AGENT_ACCELERATOR_SKIP_GUARD=1` or says
+"just do it anyway", proceed with a warning that the result may be low-quality.
+
+Source: `last30days-skill` REFUSE-gate pattern in `lib/preflight.py:81-119`,
+adapted for routing instead of search. See
+`docs/solutions/architecture/refuse-gate-for-doomed-requests-2026-06-21.md`.
+
 ## When rules conflict
 
 If Rule 3 (plan-first) conflicts with Rule 4 (parallel tools) — for example, the
@@ -156,5 +213,8 @@ plan requires reading 5 files — emit the plan FIRST, then batch the reads.
 If Rule 5 (reuse scan) conflicts with Rule 3 (plan-first) — scan FIRST, because
 the scan result may change the plan.
 
+If Rule 12 (REFUSE-gate) fires, it OVERRIDES all other rules — do not start work
+until the user provides the missing input or explicitly bypasses.
+
 Priority order when in doubt:
-**Rule 8 (path safety) > Rule 1 (right skill) > Rule 5 (reuse) > Rule 3 (plan) > Rule 4 (parallel) > Rule 6 (cost) > Rule 7 (dispatch) > Rule 2 (depth) > Rule 9 (worklog) > Rule 10 (Complete)**
+**Rule 8 (path safety) > Rule 12 (REFUSE-gate) > Rule 1 (right skill) > Rule 5 (reuse) > Rule 3 (plan) > Rule 4 (parallel) > Rule 6 (cost) > Rule 7 (dispatch) > Rule 2 (depth) > Rule 9 (worklog) > Rule 10 (Complete) > Rule 11 (RE-READ CHECK)**

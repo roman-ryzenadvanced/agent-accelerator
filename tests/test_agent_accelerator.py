@@ -95,6 +95,19 @@ class TestScanForReuse:
         results = scan_for_reuse(query="logo", search_dir="/nonexistent/path/xyz")
         assert results == []
 
+    def test_results_are_deterministic(self, temp_asset_dir):
+        """Same input bytes → same output scores, every time (Invariant I3).
+
+        Reuse-scan is observation-only — never let accumulating stats bias
+        the current routing decision. See REALIGNMENT/01-invariants.md#I3.
+        """
+        r1 = scan_for_reuse(query="logo", search_dir=str(temp_asset_dir), limit=10)
+        r2 = scan_for_reuse(query="logo", search_dir=str(temp_asset_dir), limit=10)
+        r3 = scan_for_reuse(query="logo", search_dir=str(temp_asset_dir), limit=10)
+        # All three runs must produce identical results
+        assert [r.path for r in r1] == [r.path for r in r2] == [r.path for r in r3]
+        assert [r.score for r in r1] == [r.score for r in r2] == [r.score for r in r3]
+
     def test_skip_dirs_excluded(self, tmp_path):
         """Files inside .git, node_modules, __pycache__ must be skipped."""
         (tmp_path / "logo.png").write_bytes(b"png")
